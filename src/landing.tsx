@@ -20,7 +20,8 @@ const vi = params.has("lang")
     navigator.language.startsWith("vi");
 const t = (en: string, vn: string) => (vi ? vn : en);
 document.documentElement.lang = t("en", "vi");
-const guide = "https://github.com/Anhvu1107/frostline-monitor#run-locally";
+const source = "https://github.com/Anhvu1107/frostline-monitor";
+const guide = source + "#run-locally";
 const publicPage = import.meta.env.MODE === "overview";
 const enter = publicPage ? guide : "./app.html";
 const flip = () => {
@@ -29,7 +30,7 @@ const flip = () => {
   location.assign(url);
 };
 const product = "Frostline";
-const openText = t("Open monitor", "Mở màn hình");
+const openText = t("Open monitor", "Theo dõi kho");
 function Action() {
   return (
     <a className="action" data-open href={enter}>
@@ -58,7 +59,7 @@ function Header() {
           >
             {t("VI", "EN")}
           </button>
-          <a className="sign" href={enter}>
+          <a className="sign" href={publicPage ? source : enter}>
             {publicPage ? t("Source", "Mã nguồn") : t("Sign in", "Đăng nhập")}
             <ArrowUpRight size={16} />
           </a>
@@ -74,7 +75,7 @@ function Foot() {
       <span>
         {t("Interactive preview · Sample data", "Xem thử · Dữ liệu mẫu")}
       </span>
-      <a href={guide}>
+      <a href={source}>
         GitHub <ArrowUpRight size={15} />
       </a>
     </footer>
@@ -94,8 +95,8 @@ function Landing() {
             <Radio size={16} /> {t("Cold room simulator", "Mô phỏng kho lạnh")}
           </div>
           <h1>
-            {t("Catch a temperature rise", "Nhận biết nhiệt độ tăng")}{" "}
-            <span>{t("before it spreads.", "ngay khi có dấu hiệu.")}</span>
+            {t("Catch a temperature rise", "Phát hiện sớm")}{" "}
+            <span>{t("before it spreads.", "khi kho lạnh tăng nhiệt.")}</span>
           </h1>
           <p>
             {t(
@@ -197,7 +198,7 @@ function Landing() {
               <p>
                 {t(
                   "Two consecutive high readings open an incident. Acknowledge it while the room cools.",
-                  "Hai lần đo cao liên tiếp sẽ mở cảnh báo. Xác nhận đã nhận trong lúc chờ kho hạ nhiệt.",
+                  "Hai lần đo cao liên tiếp sẽ mở cảnh báo. Bạn có thể xác nhận cảnh báo và tiếp tục theo dõi.",
                 )}
               </p>
             </article>

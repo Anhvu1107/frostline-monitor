@@ -2,9 +2,9 @@
 
 A cold-chain dashboard with sensor ingestion, threshold hysteresis and incident acknowledgment.
 
-[Run locally](#run-locally) · [CI results](https://github.com/Anhvu1107/frostline-monitor/actions/workflows/check.yml) · [Business rules](src/domain.ts) · [API tests](test/api.test.ts)
+[Explore Frostline](https://anhvu1107.github.io/frostline-monitor/) · [Run locally](#run-locally) · [CI results](https://github.com/Anhvu1107/frostline-monitor/actions/workflows/check.yml) · [Business rules](src/domain.ts) · [API tests](test/api.test.ts)
 
-[![Public overview](docs/landing.png)](#run-locally)
+[![Interactive Frostline overview](docs/landing.png)](https://anhvu1107.github.io/frostline-monitor/)
 
 ## Inside the workspace
 
@@ -14,7 +14,7 @@ A cold-chain dashboard with sensor ingestion, threshold hysteresis and incident 
 
 Choose Packing B and filter the incident log to Selected room. Run the six-reading scenario. It opens an incident at sample 51 and recovers at sample 54, fifteen simulated minutes later. Export the 48-sample window.
 
-Select the primary action on the overview to open the application, then create an account with an email and password to get your own private workspace. Save a change, sign out, restart the server and sign in again. The same SQLite file retains your changes.
+When running locally, select the primary action on the overview to open the application, then create an account with an email and password to get your own private workspace. Save a change, sign out, restart the server and sign in again. The same SQLite file retains your changes.
 
 [Sign-in preview](docs/login.png) · [Workspace isolation tests](test/email.test.ts) · [Persistence check](test/restart.mjs)
 
