@@ -2,11 +2,14 @@ import type { Props } from "./main";
 
 import { useState } from "react";
 import { Snowflake, Activity, Radio, TriangleAlert, Check } from "lucide-react";
-import { report, zones } from "./domain";
-export default function App({ state, send }: Props) {
+import { samplesCSV, measure, report, zones } from "./domain";
+export default function App({ state, send, saving }: Props) {
   const [zone, set] = useState(0);
   const [value, edit] = useState("4.2");
   const readings = report(state);
+  const [filter, change] = useState(false);
+  const { warm, longest, within } = measure(state, zone);
+  const incidents = state.incidents.filter((e) => !filter || e.zone === zone);
   const { values, tick } = state.sensors[zone];
   const low = Math.min(0, Math.floor(Math.min(...values))),
     high = Math.max(10, Math.ceil(Math.max(...values)));
@@ -55,7 +58,15 @@ export default function App({ state, send }: Props) {
               <Activity size={20} />
               {zones[zone]}
             </h2>
-            <small>Latest 48 samples</small>
+            <a
+              download={"room-" + zone + "-readings.csv"}
+              href={
+                "data:text/csv;charset=utf-8," +
+                encodeURIComponent(samplesCSV(state, zone))
+              }
+            >
+              Export 48 samples ↓
+            </a>
           </div>
           <svg
             viewBox="0 0 720 255"
@@ -115,6 +126,20 @@ export default function App({ state, send }: Props) {
               </text>
             ))}
           </svg>
+          <div className="insights">
+            <div>
+              <small>At or below limit</small>
+              <strong>{within.toFixed(1)}%</strong>
+            </div>
+            <div>
+              <small>Above 6°C</small>
+              <strong>{warm} samples</strong>
+            </div>
+            <div>
+              <small>Longest hot run</small>
+              <strong>{longest} samples</strong>
+            </div>
+          </div>
           <form
             className="row"
             onSubmit={(e) => {
@@ -133,17 +158,48 @@ export default function App({ state, send }: Props) {
               onChange={(e) => edit(e.target.value)}
               required
             />
-            <button className="primary">Add sample</button>
+            <button disabled={saving} className="primary">
+              Add sample
+            </button>
           </form>
+          <div className="spread scenario">
+            <small>Simulate 30 minutes · rise and recovery</small>
+            <button
+              disabled={saving}
+              onClick={() =>
+                send({
+                  type: "batch",
+                  zone,
+                  firstTick: tick + 1,
+                  values: [4.5, 6.4, 8.1, 6.2, 4.7, 4.3],
+                })
+              }
+            >
+              Run scenario
+            </button>
+          </div>
         </section>
         <section className="panel stack">
-          <h2>Incident log</h2>
+          <div className="spread">
+            <h2>Incident log</h2>
+            <select
+              aria-label="Incident filter"
+              value={filter ? "room" : "all"}
+              onChange={(e) => change(e.target.value === "room")}
+            >
+              <option value="all">All rooms</option>
+              <option value="room">Selected room</option>
+            </select>
+          </div>
           <small>
             Alerts open after two readings above 6°C and close after two at or
             below 5°C.
           </small>
           <div className="stack events">
-            {state.incidents.map((i) => (
+            {!incidents.length && (
+              <p className="muted">No incidents for this room.</p>
+            )}
+            {incidents.map((i) => (
               <article key={i.id} className="stack">
                 <div className="spread">
                   <b>{zones[i.zone]}</b>
@@ -160,7 +216,12 @@ export default function App({ state, send }: Props) {
                   )}
                 </div>
                 <small>
-                  Sample #{i.start} → {i.end ? "#" + i.end : "Ongoing"}
+                  #{i.id} · Sample #{i.start} →{" "}
+                  {i.end ? "#" + i.end : "Ongoing"}
+                </small>
+                <small>
+                  {((i.end ?? state.sensors[i.zone].tick) - i.start) * 5} min{" "}
+                  {i.end ? "to recovery" : "since alert"}
                 </small>
                 {i.ack ? (
                   <b>Acknowledged</b>

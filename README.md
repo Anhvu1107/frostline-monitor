@@ -6,9 +6,9 @@ A cold-chain dashboard with sensor ingestion, threshold hysteresis and incident 
 
 ![Frostline running with sample data](docs/preview.png)
 
-## Try it
+## Recover after a burst of readings
 
-Acknowledge the Produce A incident. Add two samples at 4.2°C to observe recovery. Switch rooms and simulate a pair above 6°C.
+Choose Packing B and filter the incident log to Selected room. Run the six-reading scenario. It opens an incident at sample 51 and recovers at sample 54, fifteen simulated minutes later. Export the 48-sample window.
 
 The GitHub Pages demo stores sample data in your browser. Use **Reset demo** to restore the starting state. Run the server below to try the API and SQLite persistence.
 
@@ -17,6 +17,12 @@ The GitHub Pages demo stores sample data in your browser. Use **Reset demo** to 
 A state machine tracks each room independently. Two consecutive readings above 6°C open an incident and two at or below 5°C resolve it. Acknowledgment records operator awareness separately.
 
 Sensor time is a sequence of synthetic five-minute ticks per room. The dashboard keeps 48 readings per sensor. Thresholds are illustrative and this demo has no equipment integration.
+
+### Engineering notes
+
+The server validates the first tick before processing a batch. Each subsequent reading runs through the state machine in order. An alert can open and close inside a single batch even if the final value looks normal.
+
+One room can advance without changing another. Tick 49 follows the seeded data. A duplicate interval, a gap or a value outside the accepted range rejects the entire operation. The thresholds and sampling interval are synthetic.
 
 ## Run locally
 
@@ -58,6 +64,32 @@ Send the following JSON to `POST /api/telemetry` with `Content-Type: application
 
 [React](src/App.tsx) shares the TypeScript rules with the server. The connected UI checks for changes every five seconds while visible. The standalone browser demo uses local storage and cannot provide SQLite transaction guarantees.
 
+### Another scenario
+
+Submit this action on a fresh database for the same burst used by the simulator.
+
+```json
+{
+  "type": "batch",
+  "zone": 1,
+  "firstTick": 49,
+  "values": [
+    4.5,
+    6.4,
+    8.1,
+    6.2,
+    4.7,
+    4.3
+  ]
+}
+```
+
+### Lost responses and concurrent edits
+
+The [browser client](src/workspace.ts) attaches an `Idempotency-Key` to a write. The server stores a fingerprint of the parsed payload and its committed version in the same transaction as the state. If the HTTP response disappears, the client retries once with the original key and payload. A replay returns the **latest** state plus `Idempotency-Replayed: true` and the original `Committed-Version`. Reusing a key with a different command returns 409. A rejected operation consumes no key.
+
+For a manual check, send the first POST twice with the same version and `Idempotency-Key: test-run-001`. Inspect `GET /api/telemetry/history` and verify that the command appears once. When sending a new edit, use a fresh key and the latest version.
+
 ## Verification
 
 ```sh
@@ -67,9 +99,10 @@ npx playwright-core install chromium
 npm run test:browser
 ```
 
-The tests exercise the domain rules, competing updates, rollback and reopening a file-backed database. The browser check starts a temporary server and exercises the built UI at 1360 and 390 pixels. Use `npm run dev:demo` to iterate on the standalone version.
+The tests exercise the domain rules, competing updates, rollback and reopening a file-backed database. The browser check starts a temporary server and exercises the built UI at 1360 and 390 pixels. The connected check deliberately drops a successful POST response and verifies a single replay. The demo check corrupts one storage entry, reloads, then verifies that recovery preserves unrelated browser data.
+
+Run `npm run demo` to produce `demo-dist/` independently of the connected build in `dist/`. Set `TEST_DEMO=1` when running `npm run test:browser` against the standalone build. Use `npm run dev:demo` for development. On browsers with the Web Locks API, tabs serialize local writes. Other browsers rely on a best-effort revision check.
 
 ## Scope
 
 This is a local, single-workspace portfolio app with synthetic data. The API binds to loopback and has no user authentication. Each revision stores a whole snapshot for straightforward recovery and inspection. For a shared deployment, add identity and permissions, normalize growing collections and define a retention policy before exposing the service.
-
