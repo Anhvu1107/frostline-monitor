@@ -1,0 +1,9 @@
+[
+  {
+    "slug": "frostline-monitor",
+    "name": "Frostline",
+    "key": "telemetry",
+    "description": "A cold-chain dashboard with sensor ingestion, threshold hysteresis and incident acknowledgment.",
+    "source": "https://github.com/Anhvu1107/frostline-monitor"
+  }
+]
