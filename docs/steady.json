@@ -1,0 +1,61 @@
+{
+  "resource": "/api/telemetry",
+  "profile": "steady",
+  "recordedAt": "2026-12-18T05:22:07.358Z",
+  "environment": {
+    "node": "v24.18.0",
+    "platform": "win32",
+    "cpu": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+    "threads": 12,
+    "memoryGiB": 16
+  },
+  "warmup": 250,
+  "results": [
+    {
+      "scenario": "active",
+      "concurrency": 24,
+      "requests": 7608,
+      "statuses": {
+        "200": 7608
+      },
+      "durationMs": 10024.15,
+      "rps": 758.97,
+      "p50Ms": 2.75,
+      "p95Ms": 8.28,
+      "p99Ms": 12.16,
+      "maxMs": 16.32
+    },
+    {
+      "scenario": "disabled",
+      "concurrency": 24,
+      "requests": 7320,
+      "statuses": {
+        "200": 7015,
+        "401": 305
+      },
+      "durationMs": 10019.33,
+      "rps": 730.59,
+      "p50Ms": 3.26,
+      "p95Ms": 10.35,
+      "p99Ms": 12.34,
+      "maxMs": 19.51
+    },
+    {
+      "scenario": "re-enabled",
+      "concurrency": 24,
+      "requests": 7368,
+      "statuses": {
+        "200": 7061,
+        "401": 307
+      },
+      "durationMs": 10008.47,
+      "rps": 736.18,
+      "p50Ms": 2.8,
+      "p95Ms": 8.79,
+      "p99Ms": 11.31,
+      "maxMs": 15.62
+    }
+  ],
+  "committed": 118,
+  "verified": true
+}

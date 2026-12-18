@@ -1,9 +1,11 @@
+import { useCanEdit } from "./AccountPanel";
 import type { Props } from "./main";
 
 import { useState } from "react";
 import { Snowflake, Activity, Radio, TriangleAlert, Check } from "lucide-react";
 import { samplesCSV, measure, report, zones } from "./domain";
 export default function App({ state, send, saving }: Props) {
+  const readOnly = !useCanEdit();
   const [zone, set] = useState(0);
   const [value, edit] = useState("4.2");
   const readings = report(state);
@@ -158,14 +160,14 @@ export default function App({ state, send, saving }: Props) {
               onChange={(e) => edit(e.target.value)}
               required
             />
-            <button disabled={saving} className="primary">
+            <button disabled={readOnly || saving} className="primary">
               Add sample
             </button>
           </form>
           <div className="spread scenario">
             <small>Simulate 30 minutes · rise and recovery</small>
             <button
-              disabled={saving}
+              disabled={readOnly || saving}
               onClick={() =>
                 send({
                   type: "batch",
@@ -226,7 +228,10 @@ export default function App({ state, send, saving }: Props) {
                 {i.ack ? (
                   <b>Acknowledged</b>
                 ) : (
-                  <button onClick={() => send({ type: "ack", id: i.id })}>
+                  <button
+                    disabled={readOnly || saving}
+                    onClick={() => send({ type: "ack", id: i.id })}
+                  >
                     Acknowledge
                   </button>
                 )}

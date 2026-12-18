@@ -1,0 +1,103 @@
+{
+  "resource": "/api/telemetry",
+  "profile": "full",
+  "recordedAt": "2026-12-18T05:26:10.718Z",
+  "environment": {
+    "node": "v24.18.0",
+    "platform": "win32",
+    "cpu": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+    "threads": 12,
+    "memoryGiB": 16
+  },
+  "warmup": 250,
+  "results": [
+    {
+      "scenario": "read",
+      "concurrency": 16,
+      "requests": 2000,
+      "statuses": {
+        "200": 2000
+      },
+      "durationMs": 266.89,
+      "rps": 7493.79,
+      "p50Ms": 1.92,
+      "p95Ms": 3.52,
+      "p99Ms": 5.45,
+      "maxMs": 6.62
+    },
+    {
+      "scenario": "read",
+      "concurrency": 64,
+      "requests": 5000,
+      "statuses": {
+        "200": 5000
+      },
+      "durationMs": 542.6,
+      "rps": 9214.85,
+      "p50Ms": 6.8,
+      "p95Ms": 7.97,
+      "p99Ms": 9.92,
+      "maxMs": 14.27
+    },
+    {
+      "scenario": "read",
+      "concurrency": 128,
+      "requests": 10000,
+      "statuses": {
+        "200": 10000
+      },
+      "durationMs": 1013.96,
+      "rps": 9862.29,
+      "p50Ms": 12.43,
+      "p95Ms": 14.76,
+      "p99Ms": 25.82,
+      "maxMs": 30.16
+    },
+    {
+      "scenario": "mixed",
+      "concurrency": 10,
+      "requests": 5000,
+      "statuses": {
+        "200": 5000
+      },
+      "durationMs": 1081.15,
+      "rps": 4624.69,
+      "p50Ms": 1.52,
+      "p95Ms": 2.13,
+      "p99Ms": 2.61,
+      "maxMs": 6.78
+    },
+    {
+      "scenario": "access",
+      "concurrency": 32,
+      "requests": 1000,
+      "statuses": {
+        "401": 500,
+        "403": 500
+      },
+      "durationMs": 77.37,
+      "rps": 12924.89,
+      "p50Ms": 2.35,
+      "p95Ms": 3.15,
+      "p99Ms": 3.52,
+      "maxMs": 4.19
+    },
+    {
+      "scenario": "contention",
+      "concurrency": 16,
+      "requests": 400,
+      "statuses": {
+        "200": 25,
+        "409": 375
+      },
+      "durationMs": 95.71,
+      "rps": 4179.25,
+      "p50Ms": 2.35,
+      "p95Ms": 3.49,
+      "p99Ms": 4.26,
+      "maxMs": 4.93
+    }
+  ],
+  "committed": 525,
+  "verified": true
+}
